@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Shake Gideon Jones’ tree</title>
+<meta name="claude:search" content="An animated Christmas giveaway prototype. Guests enter a single-use code, drag or tap to shake a big tree until a gift falls, open it, add a wallet address and watch a simulated USDT payout. A separate host screen sets the pot, greeting and codes. Raspberry dusk sky, green tree. Also: xmas voucher, crypto gift, lucky draw.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700&family=Titan+One&display=swap">
+<style>
+:root{color-scheme:light;--sky:#8c1142;--low:#ff7d5e;--plum:#4a0b30;--cream:#fff3e6;--ink:#3b0826;--gold:#ffd04a;--tree:#12855d;--rose:#a5174f}
+*{box-sizing:border-box;min-width:0}html,body{height:100%}
+body{margin:0;background:var(--sky);color:#fff;font:16px/1.5 Outfit,system-ui,sans-serif;overflow-x:clip}
+h1,h2,p{margin:0}h1,h2,.big{font-family:"Titan One",Outfit,sans-serif;font-weight:400;line-height:1.05}
+button,input,select,textarea{font:inherit}
+button,.btn{display:inline-grid;place-items:center;min-height:48px;padding:10px 20px;border:0;border-radius:14px;background:var(--gold);color:var(--ink);font-weight:700;cursor:pointer;text-decoration:none;box-shadow:0 4px 0 #c98a12;transition:transform .1s,box-shadow .1s}
+button:active{transform:translateY(4px);box-shadow:0 0 0 #c98a12}
+.quiet{background:none;color:inherit;box-shadow:none;border:2px solid currentColor}
+label{display:grid;gap:4px;font-size:15px}
+input,select,textarea{width:100%;min-height:48px;font-size:16px;padding:10px 14px;border-radius:14px;border:2px solid #d9a3b6;background:#fff;color:var(--ink)}
+:focus-visible{outline:3px solid #fff;outline-offset:2px;box-shadow:0 0 0 6px var(--ink)}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>
+#guest{position:relative;min-height:max(100svh,660px);overflow:hidden;isolation:isolate}
+#bg{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+.nav{position:absolute;inset:14px 16px auto;display:flex;justify-content:flex-end;gap:10px;z-index:3}.nav>*{min-height:44px;padding:6px 14px;font-size:15px;background:rgba(74,11,48,.55);color:#fff;border:0;box-shadow:none}
+.stage{max-width:1180px;margin:auto;min-height:inherit;padding:0 20px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:20px;align-items:center}
+.say{display:grid;gap:18px;padding:70px 0 40px}h1{font-size:clamp(40px,6vw,72px);text-wrap:balance;animation:in .7s both}
+.say>p{font-size:19px;max-width:32ch}
+#ctl{background:var(--cream);color:var(--ink);border-radius:24px;padding:20px;max-width:430px;display:grid;gap:12px;animation:in .7s .15s both}
+@keyframes in{from{opacity:0;transform:translateY(24px)}}
+#go{display:flex;gap:10px;align-items:end}#go label{flex:1}#code{text-transform:uppercase;font-weight:700;letter-spacing:.12em}
+#hint{font-weight:600}#hint.bad{color:#b01238}
+.meter{height:18px;border-radius:20px;background:#f3d3cc;overflow:hidden}.meter i{display:block;height:100%;width:0;border-radius:20px;background:linear-gradient(90deg,#ff7d5e,#ffd04a);transition:width .2s}
+#shake{font-size:20px;min-height:60px}
+#treeBox{align-self:end;height:min(94svh,860px);min-height:600px;display:flex;align-items:end;justify-content:center}
+#tree{height:100%;width:100%;overflow:visible;cursor:grab;touch-action:pan-y;user-select:none}#tree:active{cursor:grabbing}
+.lt{animation:tw 1.6s infinite alternate}@keyframes tw{from{opacity:.35}}
+#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:9}
+@media(max-width:760px){#sun{transform:translate(90px,180px) scale(.6)}.stage{grid-template-columns:minmax(0,1fr);gap:0;align-content:space-between;padding-bottom:20px}.say{display:contents}.say h1{padding-top:72px;text-align:center;order:1;font-size:clamp(34px,10.5vw,52px)}.say>p{order:2;text-align:center;font-size:16px;margin:8px auto 0}#treeBox{order:3;height:clamp(270px,43svh,460px);min-height:0}#ctl{order:4;width:100%;margin:12px auto 0}}
+</style>
+<main id="guest">
+<svg id="bg" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+<defs><linearGradient id="sk" x2="0" y2="1"><stop stop-color="#7d0f42"/><stop offset="1" stop-color="#f0694f"/></linearGradient><linearGradient id="sn" x2="0" y2="1"><stop stop-color="#ffd98a"/><stop offset="1" stop-color="#ff9a62"/></linearGradient></defs>
+<path fill="url(#sk)" d="M0 0h1200v800H0z"/><g id="stars" fill="#ffe2c4"></g><circle id="sun" cx="850" cy="430" r="265" fill="url(#sn)" opacity=".85"/>
+<path fill="#b32c52" d="M0 610Q180 500 380 590T760 570T1200 560V800H0z"/><path fill="#84184a" d="M0 670Q220 590 470 660T900 640T1200 650V800H0z"/>
+<g id="town"></g><path fill="#4a0b30" d="M0 732Q300 690 620 722T1200 712V800H0z"/><path fill="#350722" d="M0 772Q400 742 760 764T1200 756V800H0z"/></svg>
+<div class="nav"><button id="snd" aria-pressed="true">Sound on</button><a class="btn" href="#setup">Host setup</a></div>
+<div class="stage"><div class="say"><h1 id="title">Shake Gideon Jones’ tree</h1><p id="intro"></p>
+<div id="ctl"><form id="go"><label for="code">Your gift code<input id="code" autocomplete="off" maxlength="8"></label><button>Enter</button></form>
+<div id="ready" hidden style="display:grid;gap:12px"><div class="meter"><i id="lvl"></i></div><button id="shake">Shake it</button></div>
+<p id="hint" role="status"></p><button class="quiet" id="try">Try it with a test code</button></div></div>
+<div id="treeBox"><svg id="tree" viewBox="0 0 400 520" preserveAspectRatio="xMidYMax meet" role="img" aria-label="Christmas tree hung with gift boxes"></svg></div></div>
+</main>
+
+<style>
+#setup{background:var(--cream);color:var(--ink);min-height:100%;padding:32px 20px 56px}#setup>div{max-width:1000px;margin:auto;display:grid;gap:22px}
+.hd{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center}h2{font-size:36px}
+#set{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;align-items:end}#set .w{grid-column:1/-1}
+#nums{background:var(--sky);color:#fff;border-radius:22px;padding:20px 24px;display:flex;flex-wrap:wrap;gap:10px 44px}#nums b{display:block;font:400 32px/1.1 "Titan One",sans-serif}
+#codes{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,430px),1fr));gap:0 32px}
+#codes li{display:grid;grid-template-columns:104px minmax(0,1fr) auto;gap:10px;align-items:center;border-top:2px solid #f0cfc6;padding:12px 0}
+#codes b{font-size:18px;letter-spacing:.06em}#codes small,.sm{font-size:14px}#codes small{display:block}#codes button{padding:6px 12px;min-height:44px;font-size:15px}.acts{display:flex;gap:8px}
+@media(max-width:640px){#set{grid-template-columns:1fr 1fr}#codes li{grid-template-columns:minmax(0,1fr) auto}#codes input{grid-column:1/-1;grid-row:2}}
+</style>
+<section id="setup" hidden><div><div class="hd"><h2>Host setup</h2><a class="btn" href="#guest">See the tree</a></div>
+<div id="nums"></div>
+<form id="set"><label for="name">Name on the tree<input id="name" maxlength="28" required></label><label for="pot">Total pot (USDT)<input id="pot" type="number" min="1" max="10000" step="0.01" required></label><label for="n">Gifts (up to 15)<input id="n" type="number" min="1" max="15" required></label><label for="split">Split<select id="split"><option value="lucky">Lucky amounts</option><option value="even">Equal</option></select></label>
+<label class="w" for="wish">Greeting inside each gift<textarea id="wish" maxlength="180" rows="3" required></textarea></label>
+<div class="w acts" style="flex-wrap:wrap"><button type="button" id="text">Save name and greeting</button><button class="quiet" id="save">Make new gifts and codes</button></div></form><p id="note" role="status"></p>
+<div><p>Write who each code is for, then copy their message. Each code drops one gift, once.</p></div><ul id="codes"></ul>
+<p class="sm">Prototype. Payouts are simulated, no money moves, and codes only work in this browser. Not an official CoinCircuit page.</p></div></section>
+
+<style>
+dialog{border:0;padding:0;margin:0;width:100vw;height:100dvh;max-width:none;max-height:none;background:var(--rose);color:#fff;overflow:auto}
+#in{min-height:100%;position:relative;overflow:hidden;display:grid;place-content:center;justify-items:center;gap:18px;padding:28px 18px;text-align:center;grid-template-columns:minmax(0,440px)}
+#in>*{position:relative}#in h2{font-size:clamp(32px,8vw,46px)}
+.rays{position:absolute!important;left:50%;top:50%;width:220vmax;height:220vmax;margin:-110vmax;background:repeating-conic-gradient(#b51d58 0 10deg,transparent 10deg 20deg);animation:sp 50s linear infinite}@keyframes sp{to{transform:rotate(1turn)}}
+#gift{width:min(270px,62vw);overflow:visible;animation:pop .6s cubic-bezier(.3,1.7,.5,1) both}#gift.w{animation:wob .9s .6s infinite}
+@keyframes pop{from{transform:scale(0)}}@keyframes wob{0%,60%,100%{transform:none}70%{transform:rotate(-6deg) scale(1.04)}80%{transform:rotate(6deg) scale(1.04)}90%{transform:rotate(-3deg)}}
+#lid{transition:transform .9s cubic-bezier(.2,.9,.4,1),opacity .4s .6s;transform-box:fill-box;transform-origin:50% 100%}.op #lid{transform:translate(90px,-230px) rotate(75deg);opacity:0}
+#base{transform-box:fill-box;transform-origin:50% 100%}.op #base{animation:sq .5s}@keyframes sq{30%{transform:scale(1.12,.8)}60%{transform:scale(.95,1.08)}}
+.amt{font:400 clamp(50px,14vw,76px)/1 "Titan One",sans-serif;color:var(--gold)}.rise{animation:ri .7s cubic-bezier(.2,1.4,.4,1) both}@keyframes ri{from{transform:translateY(90px) scale(.3);opacity:0}}
+.card{background:var(--cream);color:var(--ink);border-radius:24px;padding:22px;width:100%;text-align:left;display:grid;gap:14px;animation:in .5s both}.card p{overflow-wrap:anywhere;white-space:pre-line}.er{color:#b01238;font-weight:600}
+.road{width:100%;height:128px}.road::before{content:"";position:absolute;left:12%;right:12%;top:62px;height:8px;border-radius:9px;background:#7d0f42}.road i{position:absolute;left:12%;top:62px;height:8px;width:0;border-radius:9px;background:var(--gold);transition:width 1s}
+.road span{position:absolute;top:92px;width:33%;font-size:15px;font-weight:600}.road span:nth-of-type(1){left:-4.5%}.road span:nth-of-type(2){left:33.5%}.road span:nth-of-type(3){right:-4.5%}
+.road em{position:absolute;top:56px;width:20px;height:20px;margin-left:-10px;border-radius:50%;background:var(--cream)}
+.coin{position:absolute;left:12%;top:40px;width:52px;height:52px;margin-left:-26px;border-radius:50%;background:var(--gold);color:var(--ink);box-shadow:inset 0 0 0 5px #f2aa2b,0 5px 0 rgba(0,0,0,.2);display:grid;place-items:center;font:400 24px "Titan One",sans-serif;transition:left 1s ease-in-out;z-index:1}.hop{animation:ho 1s}@keyframes ho{50%{transform:translateY(-38px) rotate(180deg)}}
+.tix{background:var(--cream);color:var(--ink);width:100%;border-radius:26px;padding:30px 24px 24px;display:grid;gap:10px;justify-items:center;transform:rotate(-2deg);animation:tk .7s cubic-bezier(.2,1.5,.4,1) both;-webkit-mask:radial-gradient(circle 13px at 0 70%,#0000 98%,#000) 0/51% 100% no-repeat,radial-gradient(circle 13px at 100% 70%,#0000 98%,#000) 100%/51% 100% no-repeat;mask:radial-gradient(circle 13px at 0 70%,#0000 98%,#000) 0/51% 100% no-repeat,radial-gradient(circle 13px at 100% 70%,#0000 98%,#000) 100%/51% 100% no-repeat}@keyframes tk{from{transform:translateY(70vh) rotate(20deg)}}
+.tix .amt{color:var(--rose)}.tix hr{width:86%;border:0;border-top:3px dashed #e3b3a8;margin:12px 0 4px}.tix svg{width:74px}.acts2{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
+</style>
+<dialog id="dlg" aria-label="Your gift"><div id="in"></div></dialog><canvas id="fx" aria-hidden="true"></canvas>
+
+<script>
+{
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),
+CALM=matchMedia('(prefers-reduced-motion:reduce)').matches,KEY='shake-tree-2',CH='ABCDEFGHJKMNPQRSTUVWXYZ23456789',
+rnd=n=>crypto.getRandomValues(new Uint32Array(1))[0]%n,R=(a,b)=>a+Math.random()*(b-a),
+mk=()=>Array.from({length:6},()=>CH[rnd(CH.length)]).join(''),
+RX={'BNB Chain':/^0x[0-9a-fA-F]{40}$/,Base:/^0x[0-9a-fA-F]{40}$/,Solana:/^[1-9A-HJ-NP-Za-km-z]{32,44}$/,Tron:/^T[1-9A-HJ-NP-Za-km-z]{33}$/},
+COL=[['#ffd04a','#a5174f'],['#fff3e6','#e0355f'],['#ff7d5e','#fff3e6'],['#7ed3e6','#a5174f'],['#f7a8c6','#8c1142']],
+ORD=[0,13,14,4,5,8,9,10,1,2,6,7,3,11,12],
+POS=[[200,92,0],[164,142,0],[236,142,0],[200,212,1],[128,226,1],[272,226,1],[168,300,2],[232,300,2],[98,318,2],[302,318,2],[200,392,3],[132,398,3],[268,398,3],[66,412,3],[334,412,3]],
+U=v=>(v/100).toFixed(2)+' USDT',own=n=>n+(/s$/i.test(n)?'’':'’s');
+/* data */
+function make(c){const n=c.n,q=Math.round(c.pot*100);let a;
+ if(c.split==='even'){const b=Math.floor(q/n);a=Array.from({length:n},(_,i)=>b+(i<q%n?1:0))}
+ else{const m=Math.floor(q/n/2),w=Array.from({length:n},()=>1+rnd(100)),t=w.reduce((x,y)=>x+y),l=q-m*n;a=w.map(x=>m+Math.floor(l*x/t));a[0]+=q-a.reduce((x,y)=>x+y)}
+ const s=new Set();while(s.size<n)s.add(mk());return{...c,boxes:a.map((v,i)=>({v,p:ORD[i],code:'',paid:false})),codes:[...s],who:{}}}
+let S=null,cur='',busy=false,power=0,sound=true,tm=[];
+try{S=JSON.parse(localStorage.getItem(KEY));if(!S){S=JSON.parse(localStorage.getItem('shake-tree-1'));if(S)S.name='Gideon Jones'}}catch(e){}
+if(!S?.boxes)S=make({name:'Gideon Jones',pot:20,n:12,split:'lucky',wish:'Merry Xmas! Thank you for being part of my year. This small gift is from me to you.'});
+S.who??={};S.boxes.forEach((b,i)=>b.p=ORD[i]);
+const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}},mine=c=>S.boxes.find(b=>b.code===c),later=(f,t)=>tm.push(setTimeout(f,t));
+/* sound */
+let ac;function bell(f,t=0,g=.07){if(!sound)return;try{ac??=new AudioContext();ac.resume();const n=ac.currentTime+t;[1,2.76].forEach((m,i)=>{const o=ac.createOscillator(),v=ac.createGain();o.frequency.value=f*m;v.gain.setValueAtTime(g/(i*3+1),n);v.gain.exponentialRampToValueAtTime(.0001,n+.9);o.connect(v).connect(ac.destination);o.start(n);o.stop(n+1)})}catch(e){}}
+const tune=()=>[523,659,784,1047,1319].forEach((f,i)=>bell(f,i*.1,.09));
+$('snd').onclick=()=>{sound=!sound;$('snd').textContent='Sound '+(sound?'on':'off');$('snd').setAttribute('aria-pressed',sound)};
+/* scenery */
+$('stars').innerHTML=Array.from({length:46},(_,i)=>`<circle class="lt" style="animation-delay:-${i*.37%3}s" cx="${i*263%1200}" cy="${i*97%330}" r="${1.2+i%3*.8}"/>`).join('');
+$('town').innerHTML=[[30,90,70],[135,70,100],[225,110,62],[375,80,88],[490,95,58],[1010,90,84],[1115,75,64]].map(([x,w,h],i)=>`<path fill="${i%2?'#5f0f3b':'#6d1342'}" d="M${x} 740v${-h}l${w/2} -30l${w/2} 30v${h}z"/>`+[.2,.6].map((k,j)=>`<rect class="lt" style="animation-delay:-${i+j}s;animation-duration:4s" x="${x+w*k}" y="${752-h}" width="14" height="17" rx="2" fill="#ffd04a"/>`).join('')).join('');
+/* tree */
+const T=[[36,82,172],[106,118,260],[186,154,350],[270,186,440]],GR=[['#35b37e','#1f9467'],['#26a06f','#17815a'],['#1b8c60','#11704d'],['#137a53','#0b5d40']];
+const leaf=([t,h,b],side)=>{let d=`M200 ${t}Q${200-h*.28} ${t+(b-t)*.6} ${200-h} ${b}`;const k=6,w=h*2/k;for(let i=0;i<k;i++)d+=`q${w/2} ${i%2?20:26} ${w} 0`;return d+`Q${200+h*.28} ${t+(b-t)*.6} 200 ${t}Z`};
+const box=(c,r)=>`<path d="M0-12V0" stroke="#ffe2a8" stroke-width="2"/><rect x="-17" y="4" width="34" height="30" rx="4" fill="${c}"/><path d="M-17 13h34v4h-34z" fill="#000" opacity=".14"/><path d="M7 4h6a4 4 0 0 1 4 4v22a4 4 0 0 1-4 4H7z" fill="#000" opacity=".1"/><path d="M-3.500 4h7v30h-7z" fill="${r}"/><rect x="-19" y="1" width="38" height="10" rx="3" fill="${c}"/><path d="M-3.500 1h7v10h-7z" fill="${r}"/><path d="M0 1C-16 1-14-12-6-9Q-1-7 0 1C1-7 1-7 6-9C14-12 16 1 0 1Z" fill="${r}"/>`;
+let G=[];const P=T.map((_,i)=>({a:0,v:0,k:46+i*22}));
+function plant(){
+ const free=S.boxes.map((b,i)=>({b,i})).filter(o=>!o.b.code);
+ $('tree').innerHTML='<ellipse cx="200" cy="505" rx="165" ry="11" fill="#22041a" opacity=".55"/><path d="M182 430h36l6 74h-48z" fill="#7a3b22"/><path d="M200 430h18l6 74h-24z" fill="#582614"/>'+[3,2,1,0].map(i=>{const[t,h,b]=T[i];let l='';for(let j=1;j<8;j++){const x=200-h*.8+h*1.6*j/8,u=(x-200)/h;l+=`<circle class="lt" style="animation-delay:-${(j*.7+i)%3}s" cx="${x}" cy="${b-34+26*(1-u*u)-10}" r="4" fill="${['#ffd04a','#ff7d5e','#fff3e6','#7ed3e6'][(i+j)%4]}"/>`}
+ return`<g id="t${i}"><path d="${leaf(T[i])}" fill="${GR[i][0]}"/><clipPath id="c${i}"><path d="M200 0h220v520H200z"/></clipPath><path clip-path="url(#c${i})" d="${leaf(T[i])}" fill="${GR[i][1]}"/><path d="M${200-h*.8} ${b-34}Q200 ${b+18} ${200+h*.8} ${b-34}" fill="none" stroke="#0a4a34" stroke-width="2"/>${l}${free.filter(o=>POS[o.b.p][2]===i).map(o=>`<g id="g${o.i}">${box(...COL[o.i%5])}</g>`).join('')}${i?'':'<g id="star"><path d="M200 4l10 21 23 3-17 16 4 23-20-11-20 11 4-23-17-16 23-3z" fill="#ffd04a"/><path d="M200 4l10 21 23 3-17 16 4 23-20-11z" fill="#f2aa2b"/></g>'}</g>`}).join('')+'<g id="drop"></g>';
+ G=free.map(o=>({e:$('g'+o.i),i:o.i,p:POS[o.b.p],a:0,v:0}));pose(0)}
+function pose(t){P.forEach((p,i)=>$('t'+i).setAttribute('transform',`rotate(${(p.a+(CALM?0:Math.sin(t*1.1+i*.5)*.35)).toFixed(2)} 200 500)`));
+ G.forEach(g=>g.e.setAttribute('transform',`translate(${g.p[0]} ${g.p[1]}) rotate(${(g.a+(CALM?0:Math.sin(t*1.7+g.i)*3)).toFixed(2)} 0 -12)`))}
+let last=0,fall=null;
+function tick(ms){const t=ms/1e3,d=Math.min(.032,t-last||.016);last=t;
+ if(!$('guest').hidden&&!$('dlg').open){
+ P.forEach(p=>{p.acc=-p.k*p.a-2.6*p.v;p.v+=p.acc*d;p.a=Math.max(-15,Math.min(15,p.a+p.v*d))});
+ G.forEach(g=>{const q=P[g.p[2]];g.v+=(-70*g.a-2.2*g.v-q.acc*1.6)*d;g.a=Math.max(-70,Math.min(70,g.a+g.v*d))});
+ if(fall){const f=fall;f.v+=1500*d;f.y+=f.v*d;f.x+=f.vx*d;f.r+=f.vr*d;if(f.y>468){f.y=468;f.v*=-.45;f.vx*=.6;f.vr*=-.4;f.n++;bell(300-f.n*40,0,.05);puff(f.x,500)}
+  if(f.n>2){f.v=0;f.y=468;f.vr=0;f.r*=.8}
+  $('drop').setAttribute('transform',`translate(${f.x} ${f.y}) rotate(${f.r} 0 18)`)}
+ pose(t)}parts(d);requestAnimationFrame(tick)}
+/* particles */
+const cv=$('fx'),cx=cv.getContext('2d');let Q=[];
+const size=()=>{cv.width=innerWidth;cv.height=innerHeight};addEventListener('resize',size);size();
+function parts(d){if(!Q.length&&!cv.dirty)return;cx.clearRect(0,0,cv.width,cv.height);cv.dirty=Q.length;Q=Q.filter(p=>(p.l-=d)>0&&p.y<cv.height+30);
+ for(const p of Q){p.vy+=p.g*d;p.vx*=1-1.2*d;p.x+=p.vx*d+Math.sin(p.l*6)*p.w;p.y+=p.vy*d;p.r+=p.s*d;cx.save();cx.translate(p.x,p.y);cx.rotate(p.r);cx.globalAlpha=Math.min(1,p.l*2);cx.fillStyle=p.c;cx.scale(1,p.leaf?1:Math.cos(p.r*2));cx.fillRect(-p.z/2,-p.z/4,p.z,p.leaf?3:p.z/2);cx.restore()}}
+const at=(x,y)=>{const m=$('tree').getScreenCTM();return[m.a*x+m.e,m.d*y+m.f]};
+function needles(n){if(CALM)return;for(let i=0;i<n;i++){const[x,y]=at(R(70,330),R(120,400));Q.push({x,y,vx:R(-90,90),vy:R(-60,40),g:240,w:.8,r:R(0,6),s:R(-5,5),z:11,l:2.4,c:['#35b37e','#17815a','#ffd04a'][i%3],leaf:1})}}
+function puff(X,Y){if(CALM)return;const[x,y]=at(X,Y);for(let i=0;i<10;i++)Q.push({x,y,vx:R(-160,160),vy:R(-120,-20),g:260,w:0,r:0,s:3,z:8,l:.7,c:'#ffb18e',leaf:1})}
+function boom(n=150){if(CALM)return;for(let i=0;i<n;i++){const a=R(0,6.3),s=R(150,850);Q.push({x:innerWidth/2,y:innerHeight*.45,vx:Math.cos(a)*s,vy:Math.sin(a)*s-260,g:620,w:1,r:R(0,6),s:R(-7,7),z:R(9,17),l:R(2,3.6),c:['#ffd04a','#ff7d5e','#fff3e6','#7ed3e6','#35b37e'][i%5]})}}
+/* shaking */
+const hint=(t,b)=>{$('hint').textContent=t;$('hint').className=b?'bad':''};
+function push(f){if(busy)return;P.forEach((p,i)=>p.v+=f*(1.25-i*.2));needles(Math.min(9,Math.abs(f)/9));bell([784,880,988,1175][rnd(4)],0,.04);
+ if(!cur){if(!$('hint').textContent)hint('Nice shake. Enter your code to make a gift fall.');return}
+ power=Math.min(100,power+Math.min(24,Math.abs(f)/4));$('lvl').style.width=power+'%';
+ if(power>=100)release();else hint(power>60?'It is coming loose. Harder!':'Keep shaking!')}
+let dir=1;$('shake').onclick=()=>{push(92*dir);dir*=-1};
+let px=null,way=0,dist=0;const tr=$('tree');
+tr.addEventListener('pointerdown',e=>{px=e.clientX;way=dist=0;try{tr.setPointerCapture(e.pointerId)}catch(_){}});
+tr.addEventListener('pointermove',e=>{if(px===null)return;const d=e.clientX-px;px=e.clientX;P.forEach(p=>p.v+=d*.55);const s=Math.sign(d);if(s&&s!==way){if(dist>18)push(way*Math.min(90,dist*1.3));way=s;dist=0}dist+=Math.abs(d)});
+for(const n of['pointerup','pointercancel'])tr.addEventListener(n,()=>{if(px!==null&&dist<6&&n==='pointerup'){push(60*dir);dir*=-1}else if(dist>18)push(way*50);px=null});
+function release(){busy=true;$('shake').disabled=true;hint('Here it comes!');const f=S.boxes.map((b,i)=>i).filter(i=>!S.boxes[i].code),i=f[rnd(f.length)],b=S.boxes[i],g=G.find(x=>x.i===i);b.code=cur;keep();
+ G=G.filter(x=>x!==g);$('drop').innerHTML=box(...COL[i%5]).replace(/<path[^>]*stroke="#ffe2a8"[^>]*>/,'');g.e.remove();needles(30);
+ if(CALM)return later(()=>gift(b,i),300);fall={x:g.p[0],y:g.p[1],v:-160,vx:(200-g.p[0])*.35+R(-20,20),vr:R(-160,160),r:g.a,n:0};later(()=>gift(b,i),1900)}
+function draw(){const left=S.boxes.filter(b=>!b.code).length,o=own(S.name);
+ $('title').textContent=`Shake ${o} tree`;$('intro').textContent=left?`${left} Xmas ${left===1?'gift is':'gifts are'} hanging. Shake hard enough and one falls for you.`:'Every gift has fallen. Merry Xmas, and thank you for playing.';
+ $('go').hidden=!!cur;$('ready').hidden=!cur;$('try').hidden=!!cur;$('go').style.display=cur?'none':'';$('ready').style.display=cur?'grid':'none';$('shake').disabled=busy;$('lvl').style.width=power+'%';plant()}
+function reset(){cur='';power=0;busy=false;fall=null;hint('');$('code').value='';draw()}
+$('go').onsubmit=e=>{e.preventDefault();const c=$('code').value.trim().toUpperCase();if(!S.codes.includes(c))return hint('That code is not on this tree. Check it and try again.',1);
+ const b=mine(c);if(b?.paid)return hint('This code has already been used.',1);if(b)return gift(b,S.boxes.indexOf(b));
+ cur=c;power=0;draw();hint(`${S.who[c]?S.who[c]+', you are in. ':'You are in. '}Drag the tree side to side, or tap the button.`);$('shake').focus({preventScroll:true})};
+$('try').onclick=()=>{const c=S.codes.find(c=>!mine(c));if(!c)return hint('All codes are used. Make new gifts in Host setup.',1);$('code').value=c;$('go').requestSubmit()};
+/* gift */
+const show=h=>{$('in').innerHTML='<div class="rays"></div>'+h;if(!$('dlg').open){$('dlg').showModal();$('dlg').append(cv)}$('dlg').scrollTop=0;$('in').querySelector('button,select')?.focus({preventScroll:true})};
+function gift(b,i){const c=COL[i%5][0],r=c==='#fff3e6'?'#ff7d5e':'#fff3e6';
+ show(`<h2 id="gh">You shook one loose</h2><svg id="gift" class="w" viewBox="0 0 240 230" aria-hidden="true"><ellipse cx="120" cy="220" rx="100" ry="9" fill="#5c0b34"/><g id="base"><rect x="30" y="92" width="180" height="126" rx="12" fill="${c}"/><path d="M165 92h33a12 12 0 0 1 12 12v102a12 12 0 0 1-12 12h-33z" fill="#000" opacity=".1"/><path d="M102 92h36v126h-36z" fill="${r}"/><path d="M30 92h180v14H30z" fill="#000" opacity=".15"/></g><g id="lid"><rect x="18" y="58" width="204" height="42" rx="10" fill="${c}"/><path d="M102 58h36v42h-36z" fill="${r}"/><path d="M120 58C40 62 40 0 84 10Q114 18 120 58C126 18 126 18 156 10C200 0 200 62 120 58Z" fill="${r}"/><path d="M120 58C70 52 68 22 88 26Q110 32 120 58C130 32 130 32 152 26C172 22 170 52 120 58Z" fill="#000" opacity=".18"/></g></svg><button id="open">Open it</button>`);
+ $('open').onclick=()=>{$('open').remove();$('gift').setAttribute('class','op');tune();boom();later(()=>{
+  show(`<h2>You got</h2><p class="amt rise" id="am">${U(0)}</p><div class="card" style="animation-delay:.5s"><p style="font-size:18px">${esc(S.wish)}</p><p><b>${esc(S.name)}</b></p><button id="cm">Claim my gift</button></div>`);
+  const t0=performance.now(),run=n=>{const k=CALM?1:Math.min(1,(n-t0)/1100);if(!$('am'))return;$('am').textContent=U(Math.round(b.v*(1-(1-k)**3)));if(k<1)requestAnimationFrame(run)};run(t0);$('cm').onclick=()=>claim(b)},CALM?100:850)}}
+function claim(b){show(`<h2>Where should it go?</h2><form class="card" id="cl"><label for="net">Network<select id="net">${Object.keys(RX).map(k=>`<option>${k}</option>`).join('')}</select></label><label for="addr">Your USDT wallet address<input id="addr" autocomplete="off" spellcheck="false"></label><p class="er" id="ae" role="alert" hidden></p><button>Send ${U(b.v)}</button><button type="button" class="quiet" id="ta">Fill in a test address</button></form>`);
+ $('ta').onclick=()=>{$('net').value='BNB Chain';$('addr').value='0x'+'12ab'.repeat(10)};
+ $('cl').onsubmit=e=>{e.preventDefault();const n=$('net').value,a=$('addr').value.trim();if(!RX[n].test(a)){$('ae').hidden=false;$('ae').textContent=`That does not look like a ${n} address.`;return}
+  if(b.paid)return;b.paid=true;keep();pay(b,a,n)}}
+function pay(b,a,n){show(`<h2 id="ph" aria-live="polite">Leaving the tree</h2><p>${U(b.v)} to ${esc(a.slice(0,6))}…${esc(a.slice(-4))} on ${esc(n)}</p><div class="road"><i id="rd"></i><em style="left:12%"></em><em style="left:50%"></em><em style="left:88%"></em><div class="coin" id="cn">₮</div><span>The tree</span><span>CoinCircuit</span><span>Your wallet</span></div><p class="sm">Simulated. No money is being sent.</p>`);
+ const go=(p,w,h)=>{if(!$('cn'))return;$('cn').style.left=p+'%';$('rd').style.width=w+'%';$('cn').classList.remove('hop');void $('cn').offsetWidth;$('cn').classList.add('hop');$('ph').textContent=h;bell(700+p*5)};
+ later(()=>go(50,38,'CoinCircuit has it'),900);later(()=>$('ph')&&($('ph').textContent='Sending the payout'),2300);later(()=>go(88,76,'Gift received'),3300);later(()=>{if($('dlg').open&&$('cn'))done(b)},4900)}
+function done(b){const t=`I shook ${own(S.name)} Xmas tree and ${U(b.v)} fell out. Merry Xmas! Built with CoinCircuit.`;
+ show(`<div class="tix"><svg viewBox="0 0 80 90" aria-hidden="true"><path fill="#7a3b22" d="M34 70h12v18H34z"/><path fill="#12855d" d="M40 34L76 74H4z"/><path fill="#26a06f" d="M40 12L68 48H12z"/><path fill="#ffd04a" d="M40 0l4 9 10 1-7 7 2 10-9-5-9 5 2-10-7-7 10-1z"/></svg><p>I shook ${esc(own(S.name))} tree and got</p><p class="amt">${U(b.v)}</p><hr><p><b>Merry Xmas!</b> Built with CoinCircuit</p><p class="sm">Demo, no real payment</p></div><div class="acts2"><button id="cp">Copy post</button><button class="quiet" id="cx">Back to the tree</button></div>`);boom(110);tune();
+ $('cp').onclick=()=>copy(t,$('cp'));$('cx').onclick=()=>$('dlg').close()}
+$('dlg').addEventListener('close',()=>{tm.forEach(clearTimeout);tm=[];document.body.append(cv);$('in').innerHTML='';reset()});
+async function copy(t,b){try{await navigator.clipboard.writeText(t);b.textContent='Copied'}catch(e){b.insertAdjacentHTML('afterend',`<p>${esc(t)}</p>`)}}
+/* host */
+function host(){const out=S.boxes.filter(b=>b.paid).reduce((t,b)=>t+b.v,0);
+ $('nums').innerHTML=`<span><b>${S.boxes.filter(b=>!b.code).length} of ${S.boxes.length}</b>gifts still hanging</span><span><b>${U(out)}</b>given out</span><span><b>${U(Math.round(S.pot*100)-out)}</b>remaining</span>`;
+ $('codes').innerHTML=S.codes.map(c=>{const b=mine(c);return`<li><span><b>${c}</b><small>${b?.paid?'Claimed '+U(b.v):b?'Opened, not claimed':'Not used'}</small></span><input data-w="${c}" aria-label="Who ${c} is for" placeholder="Who is it for?" maxlength="30" value="${esc(S.who[c])}"><span class="acts">${b?.paid?'':`<button data-c="${c}">Copy message</button>`}</span></li>`}).join('')}
+const FF=['name','pot','n','split','wish'],fill=()=>FF.forEach(k=>$(k).value=S[k]);
+$('codes').oninput=e=>{if(e.target.dataset.w){S.who[e.target.dataset.w]=e.target.value.trim();keep()}};
+$('codes').onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;const c=b.dataset.c;copy(`Merry Xmas${S.who[c]?' '+S.who[c]:''}! ${S.name} left you a gift on the tree. Your code is ${c}. Shake the tree and one gift falls for you.`,b)};
+$('text').onclick=()=>{if(!$('name').value.trim()||!$('wish').value.trim())return $('note').textContent='Add a name and a greeting first.';S.name=$('name').value.trim();S.wish=$('wish').value.trim();keep();draw();$('note').textContent='Saved. Your codes have not changed.'};
+let sure=false;$('set').onsubmit=e=>{e.preventDefault();if(!sure){sure=true;$('save').textContent='Tap again: old codes will stop working';return}sure=false;$('save').textContent='Make new gifts and codes';
+ const c={name:$('name').value.trim(),pot:+$('pot').value,n:+$('n').value,split:$('split').value,wish:$('wish').value.trim()};if(c.pot*100<c.n*2)return $('note').textContent='The pot is too small for that many gifts.';
+ S=make(c);keep();reset();host();$('note').textContent='New gifts are on the tree. Old codes no longer work.'};
+function route(){Q=[];const s=location.hash==='#setup';$('setup').hidden=!s;$('guest').hidden=s;if(s)host();else size();scrollTo(0,0)}
+addEventListener('hashchange',route);
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({S,f:FF.map(i=>$(i).value)}));
+const start=d=>{if(d?.S?.boxes){S=d.S;S.who??={};S.boxes.forEach((b,i)=>b.p=ORD[i])}const old=!S.named&&S.name==='Gfave';if(old)S.name='Gideon Jones';S.named=1;fill();if(d?.f&&!old)FF.forEach((i,k)=>$(i).value=d.f[k]);keep();draw();route();requestAnimationFrame(tick)};
+hot?.ready?hot.ready(start):start(hot?.data);
+}
+</script></body></html>
